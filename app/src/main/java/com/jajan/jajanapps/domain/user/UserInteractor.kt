@@ -20,12 +20,14 @@ class UserInteractor(
     ): Flow<ResultResponse<LoginUser>> =
         userRepository.postLoginUser(email, password).transform { result ->
             when (result) {
+
                 is ResultResponse.Success -> {
                     val userLoginMapper = UserDataMapper.mapToLoginUser(result.data)
                     emit(ResultResponse.Success(userLoginMapper))
                 }
 
-                is ResultResponse.Empty -> emit(ResultResponse.Empty(result.message))
+                is ResultResponse.Empty -> emit(ResultResponse.Empty)
+                is ResultResponse.Loading -> emit(ResultResponse.Loading)
                 is ResultResponse.Error -> emit(ResultResponse.Error(result.message))
             }
         }.catch {
@@ -45,7 +47,8 @@ class UserInteractor(
                     emit(ResultResponse.Success(userRegisterMapper))
                 }
 
-                is ResultResponse.Empty -> emit(ResultResponse.Empty(result.message))
+                is ResultResponse.Empty -> emit(ResultResponse.Empty)
+                is ResultResponse.Loading -> emit(ResultResponse.Loading)
                 is ResultResponse.Error -> emit(ResultResponse.Error(result.message))
             }
         }.catch {

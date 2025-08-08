@@ -283,6 +283,7 @@ fun RegisterLayout(
             colors = ButtonDefaults.buttonColors(containerColor = Purple80),
             shape = RoundedCornerShape(8.dp),
             onClick = {
+
                 validateEmailField(email)
                 validatePhoneNumber(phoneNumber)
 
@@ -323,9 +324,6 @@ fun RegisterLayout(
                 Toast.makeText(context, "Berhasil4 ${state.message}", Toast.LENGTH_SHORT).show()
             }
 
-            is UIState.Idle -> {
-
-            }
 
         }
     }

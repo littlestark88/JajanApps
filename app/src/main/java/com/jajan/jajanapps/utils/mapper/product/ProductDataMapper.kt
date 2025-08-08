@@ -9,14 +9,23 @@ object ProductDataMapper {
 //        productList = toProductList()
 //    )
 
-    private fun toProductList(productList: ProductListResponse): ProductList {
+//    fun toProductList(productList: ProductListResponse?): ProductList {
+//        return ProductList(
+//            id = productList?.id.orEmpty(),
+//            nameProduct = productList?.nameProduct.orEmpty(),
+//            imageProduct = productList?.imageProduct.orEmpty(),
+//            price = productList?.price ?: 0.0,
+//            categoryProduct = productList?.categoryProduct.orEmpty()
+//        )
+//    }
+
+    fun ProductListResponse.toProductList(): ProductList {
         return ProductList(
-            id = productList.id.orEmpty(),
-            nameProduct = productList.nameProduct.orEmpty(),
-            descriptionProduct = productList.descriptionProduct.orEmpty(),
-            imageProduct = productList.imageProduct.orEmpty(),
-            price = productList.price ?: 0.0,
-            categoryProduct = productList.categoryProduct.orEmpty()
+            id = this.id.orEmpty(),
+            nameProduct = this.nameProduct.orEmpty(),
+            imageProduct = this.imageProduct.orEmpty(),
+            price = this.price ?: 0.0,
+            categoryProduct = this.categoryProduct.orEmpty()
         )
     }
 
@@ -58,7 +67,6 @@ object ProductDataMapper {
         return ProductList(
             id = id.orEmpty(),
             nameProduct = nameProduct.orEmpty(),
-            descriptionProduct = descriptionProduct.orEmpty(),
             imageProduct = imageProduct.orEmpty(),
             price = price ?: 0.0,
             categoryProduct = categoryProduct.orEmpty()

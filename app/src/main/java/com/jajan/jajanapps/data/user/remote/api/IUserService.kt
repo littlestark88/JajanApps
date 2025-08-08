@@ -1,18 +1,12 @@
 package com.jajan.jajanapps.data.user.remote.api
 
 import com.jajan.jajanapps.base.BaseResponse
-import com.jajan.jajanapps.data.user.model.request.ChangePasswordRequest
-import com.jajan.jajanapps.data.user.model.request.ChangePhoneNumberRequest
 import com.jajan.jajanapps.data.user.model.request.LoginUserRequest
 import com.jajan.jajanapps.data.user.model.request.RegisterUserRequest
 import com.jajan.jajanapps.data.user.model.response.UserLoginResponse
 import com.jajan.jajanapps.data.user.model.response.UserRegisterResponse
-import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.POST
-import retrofit2.http.PUT
-import retrofit2.http.Path
-import retrofit2.http.Query
 
 interface IUserService {
     @POST("/api/jajan/v1/auth/login")

@@ -34,7 +34,7 @@ object UserDataMapper {
     fun mapToRegisterUser(response: UserRegisterResponse): RegisterUser {
         return RegisterUser(
             data = response.data.orEmpty(),
-            message = response.message.orEmpty()
+            message = response.data.orEmpty()
         )
     }
 }

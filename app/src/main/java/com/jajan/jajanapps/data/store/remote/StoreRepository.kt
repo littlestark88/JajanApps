@@ -1,6 +1,10 @@
 package com.jajan.jajanapps.data.store.remote
 
+import com.jajan.jajanapps.base.BaseResponse
+import com.jajan.jajanapps.base.ResultResponse
 import com.jajan.jajanapps.data.store.model.request.CreateStoreRequest
+import kotlinx.coroutines.flow.Flow
+import okhttp3.MultipartBody
 
 class StoreRepository(
     private val storeRemoteSource: StoreRemoteSource
@@ -8,8 +12,17 @@ class StoreRepository(
 
     override suspend fun postCreateStore(
         userId: String,
-        createStoreRequest: CreateStoreRequest,
-    ) = storeRemoteSource.postCreateStore(userId, createStoreRequest)
+        nameStore: String,
+        address: String,
+        imageStore: MultipartBody.Part
+    ) = storeRemoteSource.postCreateStore(userId, nameStore, address, imageStore)
+
+    override suspend fun getStoreById(userId: String) = storeRemoteSource.getStoreById(userId)
+
+    override suspend fun postRegisterStore(
+        userId: String,
+        imagePerson: MultipartBody.Part,
+    ) = storeRemoteSource.postRegisterStore(userId, imagePerson)
 //
 //    override suspend fun postUpdateStore(
 //        userId: String,

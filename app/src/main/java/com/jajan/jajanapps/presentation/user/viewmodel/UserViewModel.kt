@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jajan.jajanapps.base.ResultResponse
 import com.jajan.jajanapps.base.UIState
-import com.jajan.jajanapps.domain.base.BaseDomainResponse
 import com.jajan.jajanapps.domain.user.IUserUseCase
 import com.jajan.jajanapps.domain.user.model.LoginUser
 import com.jajan.jajanapps.domain.user.model.RegisterUser
@@ -16,10 +15,10 @@ class UserViewModel(
     private val userUseCase: IUserUseCase,
 ) : ViewModel() {
 
-    private val _postUserLogin = MutableStateFlow<UIState<LoginUser>>(UIState.Idle)
+    private val _postUserLogin = MutableStateFlow<UIState<LoginUser>>(UIState.Loading)
     val postUserLogin: StateFlow<UIState<LoginUser>> = _postUserLogin
 
-    private val _postUserRegister = MutableStateFlow<UIState<RegisterUser>>(UIState.Idle)
+    private val _postUserRegister = MutableStateFlow<UIState<RegisterUser>>(UIState.Loading)
     val postUserRegister: StateFlow<UIState<RegisterUser>> = _postUserRegister
 
 //    private val _postUserChangePassword: MutableStateFlow<UIState<BaseDomainResponse>> = MutableStateFlow(UIState.Loading())
@@ -46,14 +45,18 @@ class UserViewModel(
             userUseCase.postUserLogin(email, password)
                 .collect { resultResponse ->
                     when (resultResponse) {
-                        is ResultResponse.Success -> _postUserLogin.value =
-                            UIState.Success(resultResponse.data)
+                        is ResultResponse.Success ->{
+                            _postUserLogin.value =
+                                UIState.Success(resultResponse.data)
+                        }
 
                         is ResultResponse.Empty -> _postUserLogin.value =
-                            UIState.Empty(resultResponse.message)
+                            UIState.Empty
 
                         is ResultResponse.Error -> _postUserLogin.value =
                             UIState.Error(resultResponse.message)
+
+                        else -> {}
                     }
                 }
         }
@@ -69,10 +72,12 @@ class UserViewModel(
                             UIState.Success(resultResponse.data)
 
                         is ResultResponse.Empty -> _postUserRegister.value =
-                            UIState.Empty(resultResponse.message)
+                            UIState.Empty
 
                         is ResultResponse.Error -> _postUserRegister.value =
                             UIState.Error(resultResponse.message)
+
+                        else -> {}
                     }
                 }
         }

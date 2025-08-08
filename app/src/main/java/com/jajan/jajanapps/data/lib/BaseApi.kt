@@ -7,11 +7,11 @@ import com.jajan.jajanapps.base.exception.ClientException
 import com.jajan.jajanapps.base.exception.NetworkException
 import com.jajan.jajanapps.base.exception.ServerException
 import com.jajan.jajanapps.base.exception.UnknownException
-import com.jajan.jajanapps.utils.preferences.UserPreferencesKeys.CLIENT_ERROR
-import com.jajan.jajanapps.utils.preferences.UserPreferencesKeys.HTTP_UNKNOWN_ERROR
-import com.jajan.jajanapps.utils.preferences.UserPreferencesKeys.NETWORK_ERROR
-import com.jajan.jajanapps.utils.preferences.UserPreferencesKeys.SERVER_ERROR
-import com.jajan.jajanapps.utils.preferences.UserPreferencesKeys.UNKNOWN_ERROR
+import com.jajan.jajanapps.utils.preferences.ResponsePreferencesKeys.CLIENT_ERROR
+import com.jajan.jajanapps.utils.preferences.ResponsePreferencesKeys.HTTP_UNKNOWN_ERROR
+import com.jajan.jajanapps.utils.preferences.ResponsePreferencesKeys.NETWORK_ERROR
+import com.jajan.jajanapps.utils.preferences.ResponsePreferencesKeys.SERVER_ERROR
+import com.jajan.jajanapps.utils.preferences.ResponsePreferencesKeys.UNKNOWN_ERROR
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map

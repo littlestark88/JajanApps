@@ -1,6 +1,8 @@
 package com.jajan.jajanapps.base
 
 import android.app.Application
+import com.jajan.jajanapps.di.databaseModule
+import com.jajan.jajanapps.di.localModule
 import com.jajan.jajanapps.di.networkModule
 import com.jajan.jajanapps.di.repositoryModule
 import com.jajan.jajanapps.di.useCaseModule
@@ -23,7 +25,9 @@ class JajanApps: Application() {
                     useCaseModule,
                     repositoryModule,
                     viewModelModule,
-                    userModule
+                    userModule,
+                    localModule,
+                    databaseModule
                 )
             )
         }

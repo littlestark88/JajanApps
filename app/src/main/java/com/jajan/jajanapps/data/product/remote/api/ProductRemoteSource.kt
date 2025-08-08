@@ -1,22 +1,41 @@
 package com.jajan.jajanapps.data.product.remote.api
 
+import com.jajan.jajanapps.base.BaseResponse
+import com.jajan.jajanapps.base.ResultResponse
+import com.jajan.jajanapps.data.lib.safeApiCall
+import com.jajan.jajanapps.data.product.model.response.ProductResponse
+import kotlinx.coroutines.flow.Flow
+import okhttp3.MultipartBody
+
 class ProductRemoteSource(
     private val productService: IProductService,
 ) {
 
-    //    suspend fun postCreateProduct(
-//        userId: String,
-//        createProductRequest: CreateProductRequest,
-//    ): Flow<SallyResponseResource<BaseResponse>> {
-//        return flow {
-//            emit(apiCall {
-//                productService.postCreateProduct(
-//                    userId = userId,
-//                    createProductRequest = createProductRequest
-//                )
-//            })
-//        }
-//    }
+    fun postCreateProduct(
+        userId: String,
+        nameProduct: String,
+        priceProduct: Long,
+        imageProduct: MultipartBody.Part,
+        categoryProduct: String,
+    ): Flow<ResultResponse<BaseResponse>> {
+        return safeApiCall {
+            productService.postCreateProduct(
+                userId = userId,
+                nameProduct = nameProduct,
+                priceProduct = priceProduct,
+                imageProduct = imageProduct,
+                categoryProduct = categoryProduct
+            )
+        }
+    }
+
+    fun getListProductByStoreId(
+        storeId: String
+    ): Flow<ResultResponse<ProductResponse>> {
+        return safeApiCall {
+            productService.getProductListByStoreId(storeId)
+        }
+    }
 //    suspend fun postCreateProduct(
 //        userId: String,
 //        createProductRequest: CreateProductRequest,
@@ -59,13 +78,5 @@ class ProductRemoteSource(
 //        }
 //    }
 //
-//    suspend fun getListProductByStoreId(
-//        storeId: String,
-//    ): Flow<UIState<ProductResponse>> {
-//        return flow {
-//            emit(apiCall {
-//                productService.getProductListByStoreId(storeId)
-//            })
-//        }
-//    }
+
 }

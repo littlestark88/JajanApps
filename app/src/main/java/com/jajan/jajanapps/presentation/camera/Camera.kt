@@ -1,16 +1,13 @@
 package com.jajan.jajanapps.presentation.camera
 
-import android.annotation.SuppressLint
-import android.content.ContentValues
 import android.content.Context
+import android.graphics.Bitmap
 import android.net.Uri
-import android.os.Build
 import android.os.Environment
-import android.provider.MediaStore
-import android.widget.Toast
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
+import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
@@ -27,17 +24,26 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
+import com.jajan.jajanapps.utils.camera.compressBitmap
+import com.jajan.jajanapps.utils.camera.imageProxyToBitmap
+import com.jajan.jajanapps.utils.camera.rotateBitmap
 import com.jajan.jajanapps.utils.compress.compressImage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 
 @Composable
 fun CameraScreenLayout(
-    onImageCaptured: (Uri) -> Unit,
+    onImageCaptured: (Bitmap) -> Unit,
 ) {
     val lensFacing = CameraSelector.LENS_FACING_BACK
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -48,8 +54,11 @@ fun CameraScreenLayout(
     }
     val cameraxSelector = CameraSelector.Builder().requireLensFacing(lensFacing).build()
     val imageCapture = remember {
-        ImageCapture.Builder().build()
+        ImageCapture.Builder()
+            .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
+            .build()
     }
+    val cameraExecutor: ExecutorService = remember { Executors.newSingleThreadExecutor() }
     LaunchedEffect(lensFacing) {
         val cameraProvider = context.getCameraProvider()
         cameraProvider.unbindAll()
@@ -58,70 +67,17 @@ fun CameraScreenLayout(
     }
     Box(contentAlignment = Alignment.BottomCenter, modifier = Modifier.fillMaxSize()) {
         AndroidView({ previewView }, modifier = Modifier.fillMaxSize())
-        Button(onClick = { captureImage(imageCapture, context, onImageCaptured) }) {
+        Button(onClick = { captureImage(imageCapture, context, onImageCaptured, cameraExecutor) }) {
             Text(text = "Capture Image")
         }
     }
-//    val context = LocalContext.current
-//    val imageCapture = remember { ImageCapture.Builder().build() }
-//
-//    Box(modifier = Modifier.fillMaxSize()) {
-//        val cameraProviderFuture = remember { PreviewView(context) }
-//
-//        LaunchedEffect(Unit) {
-//            val cameraProvider = context.getCameraProvider()
-//            val preview = Preview.Builder().build()
-//
-//            val cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA
-//
-//            val lifecycleOwner = context as ComponentActivity
-//            preview.setSurfaceProvider(cameraProviderFuture.surfaceProvider)
-//            cameraProvider.bindToLifecycle(
-//                lifecycleOwner,
-//                cameraSelector,
-//                preview
-//            )
-//
-//        }
-//
-//        Button(
-//            onClick = {
-//                val file = File(
-//                    context.getExternalFilesDir(Environment.DIRECTORY_PICTURES),
-//                    "CameraX_${SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())}.jpg"
-//                )
-//
-//                val outputOptions = ImageCapture.OutputFileOptions.Builder(file).build()
-//
-//                imageCapture.takePicture(
-//                    outputOptions,
-//                    ContextCompat.getMainExecutor(context),
-//                    object : ImageCapture.OnImageSavedCallback {
-//                        override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
-//                            val saveUri = Uri.fromFile(file)
-//                            val compressedUri = compressImage(context, saveUri)
-//
-//                            onImageCaptured(compressedUri)
-//                        }
-//
-//                        override fun onError(exception: ImageCaptureException) {
-//                            TODO("Not yet implemented")
-//                        }
-//
-//                    }
-//                )
-//            },
-//            modifier = Modifier.padding(4.dp)
-//        ) {
-//            Text(text = "Ambil Foto")
-//        }
-//    }
 }
 
 private fun captureImage(
     imageCapture: ImageCapture,
     context: Context,
-    onImageCaptured: (Uri) -> Unit
+    onImageCaptured: (Bitmap) -> Unit,
+    cameraExecutor: ExecutorService
 ) {
     val file = File(
                     context.getExternalFilesDir(Environment.DIRECTORY_PICTURES),
@@ -130,22 +86,32 @@ private fun captureImage(
 
     val outputOptions = ImageCapture.OutputFileOptions.Builder(file).build()
 
-    imageCapture.takePicture(
-        outputOptions,
-        ContextCompat.getMainExecutor(context),
-        object : ImageCapture.OnImageSavedCallback {
-            override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
-                val saveUri = Uri.fromFile(file)
-                val compressedUri = compressImage(context, saveUri)
+    cameraExecutor.execute {
+        imageCapture.takePicture(
+            cameraExecutor,
+            object : ImageCapture.OnImageCapturedCallback() {
+                override fun onCaptureSuccess(image: ImageProxy) {
+//                    val bitmap = imageProxyToBitmap(image)
+//                    val rotateImage = rotateBitmap(bitmap, image.imageInfo.rotationDegrees.toFloat())
+//
+//                    image.close()
+//                    lifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
+//                        val compressedBitmap = compressBitmap(rotateImage, 1 * 1024 * 1024)
+////
+//                        withContext(Dispatchers.Main) {
+//                            imageBitmap(compressedBitmap)
+//                        }
+//                    }
+                }
 
-                onImageCaptured(compressedUri)
-            }
+                override fun onError(exception: ImageCaptureException) {
+                    println("Failed $exception")
+                }
 
-            override fun onError(exception: ImageCaptureException) {
-                println("Failed $exception")
-            }
+            })
+    }
 
-        })
+
 }
 
 private suspend fun Context.getCameraProvider(): ProcessCameraProvider =

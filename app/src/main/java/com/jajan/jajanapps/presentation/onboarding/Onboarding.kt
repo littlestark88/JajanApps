@@ -173,7 +173,7 @@ fun PagerScreenText(
                 selectedPage = currentPage
             )
             Button(
-                modifier = modifier.height(48.dp),
+//                modifier = modifier.height(48.dp),
                 onClick = {
                     navController.navigate(HomeScreenNavigation.Home.route)
                 },

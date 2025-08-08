@@ -7,8 +7,8 @@ converterGson = "2.9.0"
 coreSplashscreen = "1.0.1"
 glideVersion = "4.14.2"
 iconsLucide = "1.0.0"
-kotlin = "1.9.0"
-coreKtx = "1.10.1"
+kotlin = "2.0.0"
+coreKtx = "1.13.1"
 junit = "4.13.2"
 junitVersion = "1.1.5"
 espressoCore = "3.5.1"
@@ -24,7 +24,7 @@ okhttp3 = "4.9.1"
 roomKtx = "2.4.3"
 roomRuntime = "2.4.3"
 runtimeLivedata = "1.7.0"
-#gson ="2.11.0"
+ksp = "2.0.10-1.0.24"
 
 [libraries]
 accompanist-permissions = { module = "com.google.accompanist:accompanist-permissions", version.ref = "accompanistPermissions" }
@@ -67,4 +67,5 @@ retrofit-v290 = { module = "com.squareup.retrofit2:retrofit", version.ref = "ret
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
-
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp"}
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

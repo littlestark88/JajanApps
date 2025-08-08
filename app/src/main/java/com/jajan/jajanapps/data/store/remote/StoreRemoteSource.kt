@@ -1,26 +1,61 @@
 package com.jajan.jajanapps.data.store.remote
 
 import com.jajan.jajanapps.base.BaseResponse
+import com.jajan.jajanapps.base.ResponseWithoutData
 import com.jajan.jajanapps.base.ResultResponse
 import com.jajan.jajanapps.data.lib.safeApiCall
 import com.jajan.jajanapps.data.store.model.request.CreateStoreRequest
+import com.jajan.jajanapps.data.store.model.response.StoreResponse
 import com.jajan.jajanapps.data.store.remote.api.IStoreService
-import com.jajan.jajanapps.data.user.model.request.RegisterUserRequest
+import com.jajan.jajanapps.utils.preferences.ResponsePreferences
 import kotlinx.coroutines.flow.Flow
+import okhttp3.MultipartBody
 
 class StoreRemoteSource(
-    private val storeService: IStoreService
+    private val storeService: IStoreService,
+    private val storeReferences: ResponsePreferences
 ) {
 
-    suspend fun postCreateStore(
+    fun postCreateStore(
         userId: String,
-        createStoreRequest: CreateStoreRequest
+        nameStore: String,
+        address: String,
+        imageStore: MultipartBody.Part,
     ): Flow<ResultResponse<BaseResponse>> {
-        return safeApiCall { storeService.postCreateProduct(
-            userId = userId,
-            createStoreRequest
-        ) }
+        return safeApiCall {
+            storeService.postCreateStore(
+                userId = userId,
+                nameStore,
+                address,
+                imageStore
+            )
+        }
     }
+
+    suspend fun getStoreById(
+        userId: String,
+    ): Flow<ResultResponse<StoreResponse>> {
+        val storeResponse = storeService.getStoreById(userId)
+
+        storeReferences.saveStoreId(
+            storeResponse.dataStoreResponse?.storeId?: ""
+        )
+
+        return safeApiCall { storeResponse }
+    }
+
+    fun postRegisterStore(
+        userId: String,
+        imagePerson: MultipartBody.Part,
+    ): Flow<ResultResponse<BaseResponse>> {
+        return safeApiCall {
+            storeService.postRegisterStore(
+                userId = userId,
+                imagePerson = imagePerson
+            )
+        }
+    }
+
 //
 //    suspend fun postUpdateStore(
 //        userId: String,

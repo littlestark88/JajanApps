@@ -9,9 +9,6 @@ data class ProductListResponse(
     @SerializedName("nameProduct")
     var nameProduct: String? = null,
 
-    @SerializedName("descriptionProduct")
-    var descriptionProduct: String? = null,
-
     @SerializedName("imageProduct")
     var imageProduct: String? = null,
 

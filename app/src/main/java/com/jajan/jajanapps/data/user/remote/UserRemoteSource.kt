@@ -7,12 +7,12 @@ import com.jajan.jajanapps.data.user.model.request.RegisterUserRequest
 import com.jajan.jajanapps.data.user.model.response.UserLoginResponse
 import com.jajan.jajanapps.data.user.model.response.UserRegisterResponse
 import com.jajan.jajanapps.data.user.remote.api.IUserService
-import com.jajan.jajanapps.utils.preferences.UserPreferences
+import com.jajan.jajanapps.utils.preferences.ResponsePreferences
 import kotlinx.coroutines.flow.Flow
 
 class UserRemoteSource(
     private val userService: IUserService,
-    private val userPreferences: UserPreferences
+    private val userPreferences: ResponsePreferences
 ) {
 
     suspend fun postUserLogin(email: String, password: String): Flow<ResultResponse<UserLoginResponse>> {
@@ -22,35 +22,11 @@ class UserRemoteSource(
                 password = password
             )
         )
-
-//            emit(apiCall { userResponse })
-
         userPreferences.saveUserResponse(
             userResponse.token ?: "",
             userResponse.data?.userId ?: "",
             isVerificationUser = userResponse.data?.isVerificationUser ?: false
         )
-//        return safeApiCall {
-//            userService.postLogin(
-//                LoginUserRequest(
-//                    email = email,
-//                    password = password
-//                )
-//            )
-//        }
-//        return safeApiCall {
-//            val userResponse = userService.postLogin(
-//                LoginUserRequest(
-//                    email = email,
-//                    password = password
-//                )
-//            )
-//            emit(apiCall { userResponse })
-//            userPreferences.saveTokenUserId(
-//                userResponse.body()?.token ?: "",
-//                userResponse.body()?.userId ?: "",
-//            )
-//        }
         return safeApiCall { userResponse }
     }
 

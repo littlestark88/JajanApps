@@ -16,15 +16,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.jajan.jajanapps.R
 import com.jajan.jajanapps.presentation.account.AccountLayout
 import com.jajan.jajanapps.presentation.camera.CameraScreenLayout
@@ -32,17 +35,29 @@ import com.jajan.jajanapps.presentation.login.LoginLayout
 import com.jajan.jajanapps.presentation.navitgation.HomeScreenNavigation
 import com.jajan.jajanapps.presentation.navitgation.NavigationHomeItem
 import com.jajan.jajanapps.presentation.register.RegisterLayout
-import com.jajan.jajanapps.presentation.store.CreateStoreLayout
+import com.jajan.jajanapps.presentation.store.createstore.CreateStoreLayout
 import com.jajan.jajanapps.presentation.store.SuccessCreateStoreLayout
+import com.jajan.jajanapps.presentation.store.registerstore.CameraRegisterStore
+import com.jajan.jajanapps.presentation.store.registerstore.ImageViewerScreen
+import com.jajan.jajanapps.presentation.store.registerstore.RegisterStoreLayout
 import com.jajan.jajanapps.ui.theme.Blue
 import com.jajan.jajanapps.ui.theme.Gray
+import com.jajan.jajanapps.utils.camera.saveBitmapToCache
+import com.jajan.jajanapps.utils.preferences.ResponsePreferences
+import androidx.core.net.toUri
+import com.jajan.jajanapps.presentation.camera.CameraScreen
+import com.jajan.jajanapps.presentation.product.createproduct.CreateProductLayout
+import com.jajan.jajanapps.presentation.store.managestore.ManageStoreLayout
+import java.net.URLDecoder
+import java.nio.charset.StandardCharsets
 
 @Composable
 fun HomeNavigation(
     modifier: Modifier = Modifier,
-    navController: NavHostController = rememberNavController()
+    navController: NavHostController = rememberNavController(),
 ) {
     var imageUri by remember { mutableStateOf<Uri?>(null)}
+    val context = LocalContext.current
     Scaffold(
         bottomBar = {
             if(currentDestinationDoestNotRequireBottomNav(navController)) {
@@ -64,7 +79,6 @@ fun HomeNavigation(
             }
             composable(HomeScreenNavigation.Account.route) {
                 AccountLayout(navController = navController)
-//                LoginLayout(navController = navController)
             }
             composable(HomeScreenNavigation.Login.route) {
                 LoginLayout(navController = navController)
@@ -72,18 +86,71 @@ fun HomeNavigation(
             composable(HomeScreenNavigation.Register.route) {
                 RegisterLayout(navController = navController)
             }
-            composable(HomeScreenNavigation.CreateStore.route) {
-                CreateStoreLayout(imageUri = imageUri, navController = navController)
+            composable(route = HomeScreenNavigation.CreateStore.route,
+                arguments = listOf(navArgument("imageUri") { type = NavType.StringType; nullable = true } )
+            ) {
+                val imageUri = it.arguments?.getString("imageUri") ?: ""
+                imageUri.let {
+                    URLDecoder.decode(it, StandardCharsets.UTF_8.toString()).toUri()
+                }
+                CreateStoreLayout(imageUri = imageUri.toUri(), navController = navController)
             }
-            composable(HomeScreenNavigation.Camera.route) {
+            composable(
+                route = HomeScreenNavigation.Camera.route
+            ) {
                 CameraScreenLayout { uri ->
-                    imageUri = uri
-                    navController.navigate(HomeScreenNavigation.CreateStore.route)
+                    val imageUri = saveBitmapToCache(context, uri)
+//                    navController.navigate(HomeScreenNavigation.CreateStore.createRouteImageBitmap(uri))
                 }
             }
             composable(HomeScreenNavigation.SuccessCreateStore.route) {
                 SuccessCreateStoreLayout(
                     navController = navController,
+                )
+            }
+            composable(HomeScreenNavigation.RegisterStore.route) {
+                RegisterStoreLayout(
+                    navController = navController
+                )
+            }
+            composable(HomeScreenNavigation.CameraRegisterStore.route) {
+                CameraRegisterStore(
+                    navController = navController,
+                    imageBitmap = {
+                        val imageUri = saveBitmapToCache(context, it)
+                        navController.navigate(HomeScreenNavigation.PreviewCameraRegisterStore.createRouteImageBitmap(imageUri))
+                    }
+                )
+            }
+            composable(
+                route = HomeScreenNavigation.PreviewCameraRegisterStore.route,
+                arguments =listOf(navArgument("imageUri") { type = NavType.StringType; nullable = true } )
+            ) {
+                val imageUri = it.arguments?.getString("imageUri")
+                imageUri?.let {
+                    URLDecoder.decode(it, StandardCharsets.UTF_8.toString()).toUri()
+                }
+                ImageViewerScreen(
+                    imageUri = imageUri?.toUri(),
+                    navController = navController,
+                    onBackClick = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+            composable(HomeScreenNavigation.CameraScreen.route) {
+                CameraScreen(
+                    navController = navController
+                )
+            }
+            composable(HomeScreenNavigation.ManageStore.route) {
+                ManageStoreLayout(
+                    navController = navController
+                )
+            }
+            composable(HomeScreenNavigation.CreateProduct.route) {
+                CreateProductLayout(
+                    navController = navController
                 )
             }
         }
@@ -97,8 +164,10 @@ fun HomeScreen() {
 @Composable
 private fun BottomBar(
     navController: NavHostController,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    val responsePreferences = ResponsePreferences(context)
     NavigationBar(
         modifier = modifier.shadow(
             elevation = 20.dp,
@@ -127,16 +196,42 @@ private fun BottomBar(
             )
         )
         navigationItems.map {
+            val isAccount = it.screen.route == HomeScreenNavigation.Login.route
+            val selected = if (isAccount) {
+                currentRoute == HomeScreenNavigation.Login.route || currentRoute == HomeScreenNavigation.Account.route
+            } else {
+                currentRoute == it.screen.route
+            }
             NavigationBarItem(
                 label = { Text(it.title) },
-                selected = currentRoute == it.screen.route,
+                selected = selected,
                 onClick = {
-                    navController.navigate(it.screen.route) {
-                        popUpTo(navController.graph.findStartDestination().id) {
-                            saveState = true
+                    if (isAccount) {
+                        if (responsePreferences.getToken() != "") {
+                            navController.navigate(HomeScreenNavigation.Account.route) {
+                                popUpTo(navController.graph.findStartDestination().id) {
+                                    saveState = true
+                                }
+                                restoreState = true
+                                launchSingleTop = true
+                            }
+                        } else {
+                            navController.navigate(HomeScreenNavigation.Login.route) {
+                                popUpTo(navController.graph.findStartDestination().id) {
+                                    saveState = true
+                                }
+                                restoreState = true
+                                launchSingleTop = true
+                            }
                         }
-                        restoreState = true
-                        launchSingleTop = true
+                    } else {
+                        navController.navigate(it.screen.route) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            restoreState = true
+                            launchSingleTop = true
+                        }
                     }
                 }, icon = {
                     Icon(

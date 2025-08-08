@@ -185,6 +185,8 @@ fun LoginLayout(
             shape = RoundedCornerShape(8.dp),
 
             onClick = {
+//                navController.navigate(HomeScreenNavigation.CameraRegisterStore.route)
+
                 validateEmailField(email)
                 validatePassword(password)
 
@@ -213,9 +215,9 @@ fun LoginLayout(
                 is UIState.Error -> {
                     Toast.makeText(context, "Berhasil4 ${state.message}", Toast.LENGTH_SHORT).show()
                 }
-                is UIState.Idle -> {
-
-                }
+//                is UIState.Idle -> {
+//                    Toast.makeText(context, "Berhasil4 ", Toast.LENGTH_SHORT).show()
+//                }
             }
         }
     }

@@ -1,6 +1,7 @@
 package com.jajan.jajanapps.utils.mapper.base
 
 import com.jajan.jajanapps.base.BaseResponse
+import com.jajan.jajanapps.base.ResponseWithoutData
 import com.jajan.jajanapps.domain.base.BaseDomainResponse
 
 object BaseDataMapper {
