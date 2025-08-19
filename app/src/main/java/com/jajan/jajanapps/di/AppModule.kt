@@ -15,7 +15,7 @@ import org.koin.dsl.module
 
 val useCaseModule = module {
     factory<IUserUseCase> { UserInteractor(get()) }
-    factory<IProductUseCase> { ProductInteractor(get()) }
+    factory<IProductUseCase> { ProductInteractor(get(), get()) }
     factory<IStoreUseCase> { StoreInteractor(get(), get()) }
 }
 

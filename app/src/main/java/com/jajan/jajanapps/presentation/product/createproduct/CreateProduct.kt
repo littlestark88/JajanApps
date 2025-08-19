@@ -427,7 +427,7 @@ fun CreateProductLayout(
 //                compressedFile?.delete()
             capturedImageUri?.path?.let { File(it).delete() }
             Toast.makeText(context, "Berhasil3}", Toast.LENGTH_SHORT).show()
-            navController.navigate(HomeScreenNavigation.SuccessCreateStore.route)
+//            navController.navigate(HomeScreenNavigation.SuccessCreateStore.route)
         }
 
         is UIState.Error -> {

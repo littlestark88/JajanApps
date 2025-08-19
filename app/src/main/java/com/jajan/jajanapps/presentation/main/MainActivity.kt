@@ -10,14 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
-import com.jajan.jajanapps.presentation.home.HomeNavigation
-import com.jajan.jajanapps.presentation.navitgation.HomeScreenNavigation
-import com.jajan.jajanapps.presentation.onboarding.OnBoarding
-import com.jajan.jajanapps.presentation.register.RegisterLayout
+import com.jajan.jajanapps.presentation.navitgation.NavigationLayout
 import com.jajan.jajanapps.ui.theme.JajanTheme
 
 class MainActivity : ComponentActivity() {
@@ -38,25 +31,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable
-fun NavigationLayout() {
-    val navController: NavHostController = rememberNavController()
-
-    NavHost(
-        navController = navController,
-        startDestination = HomeScreenNavigation.OnBoarding.route
-    ) {
-        composable(HomeScreenNavigation.OnBoarding.route) {
-            OnBoarding(navController = navController)
-        }
-        composable(HomeScreenNavigation.Home.route) {
-            HomeNavigation()
-        }
-        composable(HomeScreenNavigation.Register.route) {
-            RegisterLayout(navController = navController)
-        }
-    }
-}
 
 
 

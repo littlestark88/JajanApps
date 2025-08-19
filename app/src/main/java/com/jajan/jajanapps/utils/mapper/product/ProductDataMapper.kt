@@ -1,5 +1,6 @@
 package com.jajan.jajanapps.utils.mapper.product
 
+import com.jajan.jajanapps.data.product.model.entity.ProductEntity
 import com.jajan.jajanapps.data.product.model.response.ProductListResponse
 import com.jajan.jajanapps.domain.product.model.ProductList
 
@@ -26,6 +27,41 @@ object ProductDataMapper {
             imageProduct = this.imageProduct.orEmpty(),
             price = this.price ?: 0.0,
             categoryProduct = this.categoryProduct.orEmpty()
+        )
+    }
+
+    fun toProductListEntity(productList: List<ProductListResponse>): List<ProductEntity> {
+        val productEntityList = mutableListOf<ProductEntity>()
+        productList.map {
+            val productEntity = ProductEntity(
+                id = it.id.orEmpty(),
+                nameProduct = it.nameProduct.orEmpty(),
+                imageProduct = it.imageProduct.orEmpty(),
+                price = it.price ?: 0.0,
+                categoryProduct = it.categoryProduct.orEmpty()
+            )
+            productEntityList.add(productEntity)
+        }
+        return productEntityList
+    }
+
+    fun ProductListResponse.toProductEntity(): ProductEntity {
+        return ProductEntity(
+            id = this.id.orEmpty(),
+            nameProduct = this.nameProduct.orEmpty(),
+            imageProduct = this.imageProduct.orEmpty(),
+            price = this.price ?: 0.0,
+            categoryProduct = this.categoryProduct.orEmpty()
+        )
+    }
+
+    fun ProductEntity.toProduct(): ProductList {
+        return ProductList(
+            id = this.id,
+            nameProduct = this.nameProduct,
+            imageProduct = this.imageProduct,
+            price = this.price,
+            categoryProduct = this.categoryProduct
         )
     }
 

@@ -4,20 +4,23 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.RoomMasterTable.TABLE_NAME
 import androidx.room.Update
 
 @Dao
-abstract class BaseDao<T: Any> {
+interface BaseDao<T: Any> {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    abstract suspend fun insert(entity: T): Long
+    suspend fun insert(entity: T): Long
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    abstract suspend fun insertAll(entities: List<T>): List<Long>
+    suspend fun insertAll(entities: List<T>): List<Long>
 
     @Update
-    abstract suspend fun update(entity: T)
+    suspend fun update(entity: T)
 
     @Delete
-    abstract suspend fun delete(entity: T)
+    suspend fun delete(entity: T)
+
 }

@@ -5,6 +5,7 @@ import com.chuckerteam.chucker.api.ChuckerInterceptor
 import com.chuckerteam.chucker.api.RetentionManager
 import com.jajan.jajanapps.data.product.remote.api.IProductService
 import com.jajan.jajanapps.data.product.remote.api.ProductRemoteSource
+import com.jajan.jajanapps.data.product.remote.remotemediator.ProductRemoteMediator
 import com.jajan.jajanapps.data.product.remote.repository.IProductRepository
 import com.jajan.jajanapps.data.product.remote.repository.ProductRepository
 import com.jajan.jajanapps.data.store.remote.IStoreRepository
@@ -57,7 +58,7 @@ val networkModule = module {
 
     single {
         Retrofit.Builder()
-            .baseUrl("http://192.168.1.10:8080/")
+            .baseUrl("http://192.168.1.19:8080/")
             .addConverterFactory(GsonConverterFactory.create())
             .client(get())
             .build()
@@ -72,7 +73,8 @@ val repositoryModule = module {
     single { UserRemoteSource(get(), get()) }
     factory<IUserRepository> { UserRepository(get()) }
     single { ProductRemoteSource(get()) }
-    factory<IProductRepository> { ProductRepository(get()) }
+    single { ProductRemoteMediator(get(), get(), get()) }
+    factory<IProductRepository> { ProductRepository(get(), get(),get(), get()) }
     single { StoreRemoteSource(get(), get()) }
     factory<IStoreRepository> { StoreRepository(get()) }
 }

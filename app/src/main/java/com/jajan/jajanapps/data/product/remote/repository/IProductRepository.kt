@@ -1,8 +1,10 @@
 package com.jajan.jajanapps.data.product.remote.repository
 
+import androidx.paging.PagingData
 import com.jajan.jajanapps.base.BaseResponse
 import com.jajan.jajanapps.base.ResultResponse
 import com.jajan.jajanapps.data.product.model.response.ProductResponse
+import com.jajan.jajanapps.domain.product.model.ProductList
 import kotlinx.coroutines.flow.Flow
 import okhttp3.MultipartBody
 
@@ -25,7 +27,7 @@ interface IProductRepository {
 //        productId: String
 //    ): Flow<UIState<BaseResponse>>
 //
-    suspend fun getProductListByStoreId(
+    fun getProductListByStoreId(
         storeId: String
-    ): Flow<ResultResponse<ProductResponse>>
+    ): Flow<PagingData<ProductList>>
 }

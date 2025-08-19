@@ -2,11 +2,14 @@ package com.jajan.jajanapps.presentation.product.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
 import com.jajan.jajanapps.base.ResultResponse
 import com.jajan.jajanapps.base.UIState
 import com.jajan.jajanapps.domain.base.BaseDomainResponse
 import com.jajan.jajanapps.domain.product.IProductUseCase
 import com.jajan.jajanapps.domain.product.model.ProductList
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -26,8 +29,20 @@ class ProductViewModel(
 //    private val _deleteProductById: MutableStateFlow<UIState<BaseDomainResponse>> = MutableStateFlow(UIState.Loading())
 //    val deleteProductById: StateFlow<UIState<BaseDomainResponse>> get() = _deleteProductById
 //
-    private val _getListProductByStoreId = MutableStateFlow<UIState<List<ProductList>>>(UIState.Loading)
-    val getListProductByStoreId: StateFlow<UIState<List<ProductList>>> = _getListProductByStoreId
+    private val _getListProductByStoreId = MutableStateFlow<UIState<Flow<PagingData<ProductList>>>>(UIState.Loading)
+    val getListProductByStoreId: StateFlow<UIState<Flow<PagingData<ProductList>>>> = _getListProductByStoreId
+
+    private var _productListFlow: Flow<PagingData<ProductList>>? = null
+
+    fun getListProductFlow(storeId: String): Flow<PagingData<ProductList>> {
+        val currentFlow = _productListFlow
+        if (currentFlow != null) return currentFlow
+
+        val newFlow = productUseCase.getListProductByStoreId(storeId)
+            .cachedIn(viewModelScope)
+        _productListFlow = newFlow
+        return newFlow
+    }
 
     fun postCreateProduct(
         userId: String,
@@ -61,21 +76,16 @@ class ProductViewModel(
         }
     }
 
-    fun getListProductListByStoreId(storeId: String) {
+    fun getListProductListByStoreId(storeId: String): Flow<UIState<PagingData<ProductList>>> {
         viewModelScope.launch {
-            productUseCase.getListProductByStoreId(storeId)
-                .collect {
-                    when (it) {
-                        is ResultResponse.Success -> _getListProductByStoreId.value =
-                            UIState.Success(it.data)
-                        is ResultResponse.Empty -> _getListProductByStoreId.value =
-                            UIState.Empty
-                        is ResultResponse.Error -> _getListProductByStoreId.value =
-                            UIState.Error(it.message)
-
-                        else -> {}
-                    }
-                }
+            try {
+                val pagingFlow = productUseCase
+                    .getListProductByStoreId(storeId)
+                    .cachedIn(viewModelScope)
+                _getListProductByStoreId.value = UIState.Success(pagingFlow)
+            } catch (e: Exception) {
+                _getListProductByStoreId.value = UIState.Error(e.message ?: "Unknown Error")
+            }
         }
     }
 //

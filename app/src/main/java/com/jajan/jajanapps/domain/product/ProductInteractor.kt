@@ -1,17 +1,23 @@
 package com.jajan.jajanapps.domain.product
 
 import com.jajan.jajanapps.base.ResultResponse
+import com.jajan.jajanapps.data.product.local.ProductLocalSource
 import com.jajan.jajanapps.data.product.remote.repository.IProductRepository
+import com.jajan.jajanapps.data.store.local.StoreLocalSource
 import com.jajan.jajanapps.domain.base.BaseDomainResponse
 import com.jajan.jajanapps.domain.product.model.ProductList
 import com.jajan.jajanapps.utils.mapper.base.BaseDataMapper
 import com.jajan.jajanapps.utils.mapper.product.ProductDataMapper.toProductList
+import com.jajan.jajanapps.utils.mapper.product.ProductDataMapper.toProductListEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.transform
 import okhttp3.MultipartBody
 
-class ProductInteractor(private var productRepository: IProductRepository) : IProductUseCase {
+class ProductInteractor(
+    private var productRepository: IProductRepository,
+    private val productLocalSource: ProductLocalSource,
+) : IProductUseCase {
 
     override suspend fun postCreateProduct(
         userId: String,
@@ -40,21 +46,7 @@ class ProductInteractor(private var productRepository: IProductRepository) : IPr
             emit(ResultResponse.Error(it.message ?: "Unknown Error"))
         }
 
-    override suspend fun getListProductByStoreId(storeId: String) : Flow<ResultResponse<List<ProductList>>> =
-        productRepository.getProductListByStoreId(storeId).transform { result ->
-            when (result) {
-                is ResultResponse.Success -> {
-                    val productListResponse = result.data.productList
-                    val mappedList = productListResponse?.map { it.toProductList() }
-                    emit(ResultResponse.Success(mappedList ?: emptyList()))
-                }
-                is ResultResponse.Empty -> emit(ResultResponse.Empty)
-                is ResultResponse.Error -> emit(ResultResponse.Error(result.message))
-                else -> {}
-            }
-        }.catch {
-            emit(ResultResponse.Error(it.message ?: "Unknown Error"))
-        }
+    override fun getListProductByStoreId(storeId: String) = productRepository.getProductListByStoreId(storeId)
 //
 ////    override suspend fun postCreateProduct(
 ////        userId: String,

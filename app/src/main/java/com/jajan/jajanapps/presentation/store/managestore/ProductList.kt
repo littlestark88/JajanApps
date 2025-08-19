@@ -42,6 +42,7 @@ fun ProductListLayout(
 
     Card(
         modifier = modifier
+            .padding(8.dp)
             .height(280.dp)
             .width(151.dp)
             .background(color = Color.White),

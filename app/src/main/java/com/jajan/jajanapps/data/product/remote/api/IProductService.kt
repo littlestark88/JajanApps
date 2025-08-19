@@ -36,7 +36,7 @@ interface IProductService {
     @GET("/api/jajan/v1/product/{storeId}/list")
     suspend fun getProductListByStoreId(
     @Path("storeId") storeId: String,
-    @Query("size") size: Int? = 5,
-    @Query("page") page: Int? = 0,
+    @Query("size") size: Int,
+    @Query("page") page: Int,
     ): ProductResponse
 }

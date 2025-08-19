@@ -92,4 +92,6 @@ dependencies {
     implementation (libs.androidx.camera.view)
     implementation (libs.androidx.camera.lifecycle)
     implementation (libs.accompanist.permissions)
+    implementation (libs.paging)
+    implementation (libs.room.paging)
 }

@@ -25,7 +25,8 @@ roomKtx = "2.4.3"
 roomRuntime = "2.4.3"
 runtimeLivedata = "1.7.0"
 ksp = "2.0.10-1.0.24"
-
+paging = "3.3.6"
+pulltorefresh = "1.2.0-beta02"
 [libraries]
 accompanist-permissions = { module = "com.google.accompanist:accompanist-permissions", version.ref = "accompanistPermissions" }
 androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "cameraxVersion" }
@@ -63,6 +64,9 @@ androidx-okhttp3 = { group = "com.squareup.okhttp3", name = "logging-interceptor
 library = { module = "com.github.chuckerteam.chucker:library", version.ref = "library" }
 library-no-op = { module = "com.github.chuckerteam.chucker:library-no-op", version.ref = "libraryNoOp" }
 retrofit-v290 = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
+paging= { module = "androidx.paging:paging-compose", version.ref = "paging" }
+room-paging= { module = "androidx.room:room-paging", version.ref = "roomKtx" }
+pull-to-refresh= { module = "androidx.compose.material3:material3-pulltorefresh", version.ref = "pulltorefresh" }
 #gson = { module = "com.google.code.gson:gson", version.ref = "gson"}
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

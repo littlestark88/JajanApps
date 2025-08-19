@@ -24,7 +24,7 @@ fun<T: BaseResponse> safeApiCall(apiCall: suspend () -> T): Flow<ResultResponse<
     Log.d("safeApi ", "safeApiCall: 1")
     if (response.isSuccess == true && response.message != null) {
         Log.d("safeApi ", "safeApiCall: 2")
-        if(response is List<*> && response.isEmpty()) {
+        if(response is List<*>) {
             Log.d("safeApi ", "safeApiCall: 3")
             emit(ResultResponse.Empty)
         } else {

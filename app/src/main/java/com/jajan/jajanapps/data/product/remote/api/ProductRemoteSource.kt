@@ -30,11 +30,11 @@ class ProductRemoteSource(
     }
 
     fun getListProductByStoreId(
-        storeId: String
-    ): Flow<ResultResponse<ProductResponse>> {
-        return safeApiCall {
-            productService.getProductListByStoreId(storeId)
-        }
+        storeId: String,
+        page: Int,
+        size: Int,
+    ) = safeApiCall {
+        productService.getProductListByStoreId(storeId, page, size)
     }
 //    suspend fun postCreateProduct(
 //        userId: String,

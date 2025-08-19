@@ -1,5 +1,6 @@
 package com.jajan.jajanapps.domain.product
 
+import androidx.paging.PagingData
 import com.jajan.jajanapps.base.ResultResponse
 import com.jajan.jajanapps.domain.base.BaseDomainResponse
 import com.jajan.jajanapps.domain.product.model.ProductList
@@ -10,5 +11,5 @@ interface IProductUseCase {
     suspend fun postCreateProduct(userId: String, nameProduct: String, priceProduct: Long, imageProduct: MultipartBody.Part, categoryProduct: String): Flow<ResultResponse<BaseDomainResponse>>
 //    suspend fun postUpdateProduct(productId: String, productRequest: CreateProductRequest): Flow<UIState<BaseDomainResponse>>
 //    suspend fun deleteProductById(productId: String): Flow<UIState<BaseDomainResponse>>
-    suspend fun getListProductByStoreId(storeId: String): Flow<ResultResponse<List<ProductList>>>
+    fun getListProductByStoreId(storeId: String): Flow<PagingData<ProductList>>
 }
